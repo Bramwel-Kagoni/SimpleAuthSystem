@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout | Secure Area</title>
+    <link rel="stylesheet" href="{% static 'css/logout.css' %}">
+</head>
+<body>
+{% csrf_token %}
+<div class="logout-container">
+    <div class="user-info">
+        <div class="avatar">
+            {{ username|slice:":1"|upper }}
+        </div>
+        <div class="user-details">
+            <div class="user-name">{{ username }}</div>
+            <div class="user-email">{{ email }}</div>
+        </div>
+    </div>
+
+    <div class="logout-message">
+        <h2>Are you sure you want to log out?</h2>
+        <p>You will be signed out and redirected to the login page.</p>
+    </div>
+
+    <div class="button-group">
+        <button class="btn btn-cancel" id="cancelBtn">Cancel</button>
+        <button class="btn btn-logout" id="logoutBtn">Log Out</button>
+    </div>
+
+    <div class="loading" id="loading" style="display:none;">
+        <div class="spinner"></div>
+        <p style="margin-top: 10px;">Logging out...</p>
+    </div>
+
+    <div class="success-message" id="successMessage" style="display:none;">
+        <p>You have been successfully logged out. Redirecting to login page...</p>
+    </div>
+
+    <div class="footer">
+        <p>Secure Area • Last login: {{ request.user.last_login|date:"F j, Y, g:i A" }}</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const cancelBtn = document.getElementById('cancelBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loading = document.getElementById('loading');
+        const successMessage = document.getElementById('successMessage');
+
+        // Cancel button - go back to previous page
+        cancelBtn.addEventListener('click', function () {
+            window.history.back();
+        });
+
+        // Logout button - real Django logout
+        logoutBtn.addEventListener('click', async function () {
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch("{% url 'logout' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    },
+                });
+
+                const data = await response.json();
+                loading.style.display = 'none';
+
+                if (data.success) {
+                    successMessage.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url;
+                    }, 2000);
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                alert('Logout failed. Please try again.');
+                console.error(error);
+            }
+        });
+    });
+</script>
+</body>
+</html>
