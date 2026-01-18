@@ -78,7 +78,11 @@ def register_view(request):
             if form.is_valid():
                 try:
                     user = form.save()
-                    login(request, user)
+                    login(
+                        request,
+                        user,
+                        backend='django.contrib.auth.backends.ModelBackend'
+                    )
                     return JsonResponse({
                         "success": True,
                         "message": "Account created successfully 🎉",

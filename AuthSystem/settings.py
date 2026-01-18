@@ -300,6 +300,20 @@ JAZZMIN_SETTINGS = {
     "search_model": "AuthApp.CustomUser",  # change app_name.ModelName
     "user_avatar": None,
 
+
+
+    # Logo files must be inside STATICFILES_DIRS
+    "site_logo": "core/images/logo.jpeg",
+    "login_logo": "core/images/logo.jpeg",
+
+    "login_logo_dark": "core/images/logo.jpeg",  # Optional for dark mode
+    "site_logo_classes": "img-fluid",  # Keeps size responsive
+    "welcome": "Welcome to  Website Admin",
+
+    # Footer
+    "site_footer": " Website Admin",
+
+
     # Top menu
     "topmenu_links": [
         {"name": "Dashboard", "url": "admin:index", "permissions": ["auth.view_user"]},
