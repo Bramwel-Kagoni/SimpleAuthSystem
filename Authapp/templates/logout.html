@@ -43,48 +43,8 @@
         <p>Secure Area • Last login: {{ request.user.last_login|date:"F j, Y, g:i A" }}</p>
     </div>
 </div>
+<script src="{% static 'js/logout.js' %}"></script>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const cancelBtn = document.getElementById('cancelBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
-        const loading = document.getElementById('loading');
-        const successMessage = document.getElementById('successMessage');
 
-        // Cancel button - go back to previous page
-        cancelBtn.addEventListener('click', function () {
-            window.history.back();
-        });
-
-        // Logout button - real Django logout
-        logoutBtn.addEventListener('click', async function () {
-            loading.style.display = 'block';
-
-            try {
-                const response = await fetch("{% url 'logout' %}", {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
-                    },
-                });
-
-                const data = await response.json();
-                loading.style.display = 'none';
-
-                if (data.success) {
-                    successMessage.style.display = 'block';
-                    setTimeout(() => {
-                        window.location.href = data.redirect_url;
-                    }, 2000);
-                }
-            } catch (error) {
-                loading.style.display = 'none';
-                alert('Logout failed. Please try again.');
-                console.error(error);
-            }
-        });
-    });
-</script>
 </body>
 </html>

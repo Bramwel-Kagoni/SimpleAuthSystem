@@ -75,12 +75,20 @@ document.addEventListener("DOMContentLoaded", function () {
             const data = await response.json();
 
             if (data.success) {
+
+                // ✅ STORE JWT TOKENS (NEW)
+                if (data.access && data.refresh) {
+                    localStorage.setItem("access_token", data.access);
+                    localStorage.setItem("refresh_token", data.refresh);
+                }
+
                 // ✅ Success message
                 errorContainer.innerHTML = `
-                    <p style="color:#4cc9f0;font-weight:600;text-align:center;">
-                        ${data.message}
-                    </p>
-                `;
+        <p style="color:#4cc9f0;font-weight:600;text-align:center;">
+            ${data.message}
+        </p>
+    `;
+
                 // Redirect after short delay
                 setTimeout(() => {
                     window.location.href = data.redirect_url || "/";

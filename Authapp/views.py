@@ -2,7 +2,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
-
+from rest_framework_simplejwt.tokens import RefreshToken
 from Authapp.forms import LoginForm, UserRegisterForm
 
 
@@ -24,10 +24,13 @@ def login_view(request):
 
                 if user is not None:
                     login(request, user)
+                    refresh = RefreshToken.for_user(user)
                     return JsonResponse({
                         'success': True,
                         'message': f"Welcome back, {user.email}!",
-                        'redirect_url': '/'  # redirect path after successful login
+                        'redirect_url': '/' , # redirect path after successful login
+                        "access": str(refresh.access_token),
+                        "refresh": str(refresh),
                     })
                 else:
                     return JsonResponse({
@@ -78,15 +81,14 @@ def register_view(request):
             if form.is_valid():
                 try:
                     user = form.save()
-                    login(
-                        request,
-                        user,
-                        backend='django.contrib.auth.backends.ModelBackend'
-                    )
+                    login(request,user,backend='django.contrib.auth.backends.ModelBackend')
+                    refresh = RefreshToken.for_user(user)
                     return JsonResponse({
                         "success": True,
                         "message": "Account created successfully 🎉",
-                        "redirect_url": "/"
+                        "redirect_url": "/",
+                        "access": str(refresh.access_token),
+                        "refresh": str(refresh),
                     })
                 except IntegrityError:
                     return JsonResponse({

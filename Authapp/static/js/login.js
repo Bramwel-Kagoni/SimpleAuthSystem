@@ -56,8 +56,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 const data = await response.json();
 
                 if (data.success) {
+
+                    // ✅ STORE JWT TOKENS (NEW)
+                    if (data.access && data.refresh) {
+                        localStorage.setItem("access_token", data.access);
+                        localStorage.setItem("refresh_token", data.refresh);
+                    }
+
                     // ✅ Redirect to home or dashboard
                     window.location.href = data.redirect_url || '/';
+
                 } else if (data.errors) {
                     // ⚠️ Show server validation errors
                     for (const field in data.errors) {
